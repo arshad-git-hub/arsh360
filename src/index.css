@@ -15,19 +15,20 @@
   background: #111012;
 }
 html {
-  min-width: 320px;
+  font-size: 62.5%;
+  min-width: 32rem;
 }
 body {
   margin: 0;
-  min-width: 320px;
+  min-width: 32rem;
   min-height: 100vh;
 }
 button:focus-visible,
 a:focus-visible,
 input:focus-visible,
 textarea:focus-visible {
-  outline: 2px solid #d82c40;
-  outline-offset: 2px;
+  outline: 0.2rem solid #d82c40;
+  outline-offset: 0.2rem;
 }
 ::selection {
   background: #d82c40;

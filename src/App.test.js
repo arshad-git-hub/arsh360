@@ -4,6 +4,12 @@ import App from "./App";
 test("renders the Arshad Waseem portfolio and family tree", () => {
   render(<App />);
   expect(
+    screen.getByRole("heading", { name: "Last Transactions" }),
+  ).toBeInTheDocument();
+  expect(screen.getAllByText("Dec 12, 2026").length).toBe(2);
+  expect(screen.getByText("Dec 6, 2026")).toBeInTheDocument();
+  expect(screen.getByText("Dec 5, 2026")).toBeInTheDocument();
+  expect(
     screen.getByRole("heading", { name: /arshad waseem/i }),
   ).toBeInTheDocument();
   expect(

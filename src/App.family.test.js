@@ -7,6 +7,36 @@ test("shows all family sections together and filters relatives", () => {
   render(<App />);
   fireEvent.click(screen.getAllByRole("link", { name: "Family & Friends" })[0]);
 
+  const peopleTabs = within(
+    screen.getByRole("tablist", { name: "People sections" }),
+  );
+  expect(
+    peopleTabs.getByRole("tab", { name: "Family" }).querySelector(
+      ".people-tab-count",
+    ),
+  ).toHaveTextContent(/\d+/);
+  expect(
+    peopleTabs.getByRole("tab", { name: "Friends" }).querySelector(
+      ".people-tab-count",
+    ),
+  ).toHaveTextContent("12");
+  expect(
+    peopleTabs.getByRole("tab", { name: "Family Tree" }).querySelector(
+      ".people-tab-count",
+    ),
+  ).toHaveTextContent(/\d+/);
+
+  const familyFilterPanel = screen.getByRole("tabpanel", { name: "Family" });
+  ["All", "Parents", "Siblings", "Grandparents", "Uncles", "Aunts", "Cousins"].forEach(
+    (category) => {
+      expect(
+        within(familyFilterPanel)
+          .getByRole("button", { name: category })
+          .querySelector(".people-filter-count"),
+      ).toHaveTextContent(/\d+/);
+    },
+  );
+
   expect(
     screen.queryByRole("tablist", { name: "Family sections" }),
   ).not.toBeInTheDocument();
@@ -152,6 +182,28 @@ test("shows all family sections together and filters relatives", () => {
     ),
   ).toBe(true);
   expect(screen.queryByText("Raees Ahmad")).not.toBeInTheDocument();
+});
+
+test("shows counts and collapsible controls for Immediate Family groups", () => {
+  render(<App />);
+  fireEvent.click(screen.getAllByRole("link", { name: "Family & Friends" })[0]);
+
+  const immediateTree = screen
+    .getByRole("heading", { name: "Immediate family" })
+    .closest(".family-tree");
+  expect(immediateTree.querySelector(".family-tree-total")).toBeNull();
+  expect(immediateTree.querySelector(".immediate-family-number")).toBeNull();
+  const groups = immediateTree.querySelectorAll(
+    "details.immediate-family-group",
+  );
+  expect(groups).toHaveLength(2);
+  expect(groups[0]).toHaveAttribute("open");
+  expect(groups[1]).toHaveAttribute("open");
+  expect(within(groups[0]).getByText("2 members")).toBeInTheDocument();
+  expect(within(groups[1]).getByText("4 members")).toBeInTheDocument();
+  fireEvent.click(within(groups[0]).getByText("Parents").closest("summary"));
+  expect(groups[0]).not.toHaveAttribute("open");
+  expect(groups[1]).toHaveAttribute("open");
 });
 
 test("shows all family members in separate paternal and maternal trees", () => {

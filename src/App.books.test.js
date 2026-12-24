@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import App from "./App";
 
-test("groups books by reading status and formatted books", () => {
+test("groups books into Originals and My Books with reading statuses", () => {
   render(<App />);
   fireEvent.click(
     within(
@@ -27,22 +27,33 @@ test("groups books by reading status and formatted books", () => {
     const cover = tile.querySelector(".book-cover-image");
     expect(cover).toHaveAttribute("src");
     expect(cover).toHaveAttribute("alt");
+    const description = tile.querySelector("p");
+    expect(description).toBeInTheDocument();
+    expect(description.textContent.trim().split(/\s+/)).toHaveLength(10);
   });
 
-  fireEvent.click(screen.getByRole("button", { name: "Books Read" }));
-  expect(document.querySelectorAll(".book-tile")).toHaveLength(6);
-  expect(screen.queryByText("Successful Married Life")).not.toBeInTheDocument();
+  expect(
+    screen.getByRole("button", { name: "Originals" }),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByRole("button", { name: "My Books" }),
+  ).toBeInTheDocument();
+  expect(document.querySelectorAll(".record-status-read")).toHaveLength(6);
+  expect(
+    document.querySelectorAll(".record-status-yet-to-read"),
+  ).toHaveLength(2);
+  expect(screen.getAllByText("Status: Read")).toHaveLength(6);
+  expect(screen.getAllByText("Status: Yet to read")).toHaveLength(2);
 
-  fireEvent.click(screen.getByRole("button", { name: "Books Yet to Read" }));
-  expect(document.querySelectorAll(".book-tile")).toHaveLength(2);
+  fireEvent.click(screen.getByRole("button", { name: "My Books" }));
+  expect(document.querySelectorAll(".book-tile")).toHaveLength(8);
   expect(screen.getByText("Wings of Fire")).toBeInTheDocument();
   expect(screen.getByText("A Suitable Boy")).toBeInTheDocument();
 
-  fireEvent.click(
-    screen.getByRole("button", { name: "Books Formatted by Me" }),
-  );
+  fireEvent.click(screen.getByRole("button", { name: "Originals" }));
   expect(document.querySelectorAll(".book-tile")).toHaveLength(2);
   expect(screen.getByText("Successful Married Life")).toBeInTheDocument();
   expect(screen.getByText("Successful Husband")).toBeInTheDocument();
   expect(screen.queryByText("The Alchemist")).not.toBeInTheDocument();
+  expect(document.querySelectorAll(".record-status")).toHaveLength(0);
 });

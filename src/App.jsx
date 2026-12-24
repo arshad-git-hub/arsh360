@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { BrowserRouter, NavLink, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, NavLink, Route, Routes } from "react-router-dom";
 import {
   ArrowDown,
   ArrowRight,
@@ -33,23 +33,12 @@ import {
   X,
 } from "lucide-react";
 import {
-  archiveProfile,
-  booksRead,
-  digitalProfiles,
-  goals,
-  lifeStory,
-  photoGallery,
-  specialDates,
+  archiveProfile, booksRead, digitalProfiles, goals, lifeStory, photoGallery, specialDates,
 } from "./data/archive";
 import { familyBranches } from "./data/family";
 import { friends } from "./data/friends";
 import { notes } from "./data/notes";
-import {
-  education,
-  personalStrengths,
-  portfolioProjects,
-  skillGroups,
-  workExperience,
+import { education, personalStrengths, portfolioProjects, skillGroups, workExperience,
 } from "./data/portfolio";
 import { visitedPlacesList } from "./data/travel";
 import "./App.css";
@@ -57,7 +46,7 @@ import "./App.tab.css";
 import "./App.mobile.css";
 
 const sections = [
-  { path: "/", label: "Personal", icon: Heart },
+  { path: "/", label: "Home", icon: Heart },
   { path: "/portfolio", label: "Portfolio", icon: BriefcaseBusiness },
   { path: "/story", label: "Personal life", icon: Heart, key: "story" },
   { path: "/people", label: "Family & Friends", icon: Users, key: "people" },
@@ -74,6 +63,15 @@ const sections = [
   { path: "/gallery", label: "Photos & gallery", icon: Image, key: "gallery" },
   { path: "/goals", label: "Achievements & goals", icon: Trophy, key: "goals" },
   { path: "/notes", label: "Notes", icon: FileText, key: "notes" },
+];
+
+const homeQuickLinks = [
+  { path: "/education", label: "Education", icon: GraduationCap },
+  { path: "/books", label: "Books", icon: BookOpen },
+  { path: "/digital", label: "Social", icon: Link2 },
+  { path: "/gallery", label: "Gallery", icon: Image },
+  { path: "/dates", label: "Events", icon: CalendarDays },
+  { path: "/goals", label: "Milestone", icon: Trophy },
 ];
 
 const descriptions = {
@@ -101,11 +99,7 @@ const collectionData = {
   notes,
 };
 
-const bookCategories = [
-  "Books Read",
-  "Books Yet to Read",
-  "Books Formatted by Me",
-];
+const bookCategories = ["Originals", "My Books"];
 
 function App() {
   const [dark, setDark] = useState(
@@ -146,9 +140,6 @@ function App() {
       <div className={`app-shell ${dark ? "theme-dark" : ""}`}>
         <header className="topbar">
           <NavBrand />
-
-          <h1>In the name of Allah SWT</h1>
-
           <div className="top-div">
             <NavLink className="topbar-cta" to="/portfolio">
               <span>LET’S CONNECT</span>
@@ -231,6 +222,7 @@ function App() {
                       }
                     />
                   ))}
+                <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </main>
             <MobileNavigation />
@@ -309,6 +301,7 @@ function SidebarSocialLinks() {
         {digitalProfiles.map((profile) => (
           <a
             key={profile.id}
+            className={`social-link social-link-${profile.title.toLowerCase()}`}
             href={profile.url}
             target="_blank"
             rel="noreferrer"
@@ -325,7 +318,7 @@ function SidebarSocialLinks() {
 
 function MobileNavigation() {
   const tabs = [
-    { path: "/", label: "Personal", icon: Heart },
+    { path: "/", label: "Home", icon: Heart },
     { path: "/portfolio", label: "Portfolio", icon: BriefcaseBusiness },
     { path: "/people", label: "Family", icon: Users },
     { path: "/travel", label: "Travel", icon: Compass },
@@ -354,11 +347,52 @@ function PersonalHome() {
   const familyCount = countFamilyMembers(
     familyBranches.flatMap((branch) => branch.members),
   );
-  const upcoming = specialDates
+  const [livedUntil, setLivedUntil] = useState(() => new Date());
+  useEffect(() => {
+    const timer = window.setInterval(() => setLivedUntil(new Date()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const lived = calculateLivedTime(archiveProfile.birthday, livedUntil);
+  const lastTransactions = [
+    {
+      id: "m",
+      name: "Ma",
+      date: "2026-12-12",
+      background: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=900&q=80",
+    },
+    {
+      id: "s",
+      name: "Se",
+      date: "2026-12-06",
+      background: "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=900&q=80",
+    },
+    {
+      id: "p",
+      name: "Po",
+      date: "2026-12-12",
+      background: "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=900&q=80",
+    },
+    {
+      id: "n",
+      name: "Na",
+      date: "2026-12-05",
+      background: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80",
+    },
+  ];
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const threeMonthsFromToday = new Date(today);
+  threeMonthsFromToday.setMonth(threeMonthsFromToday.getMonth() + 3);
+  const upcomingBirthdays = specialDates
+    .filter((date) => date.category === "Birthday")
     .map((date) => ({ ...date, nextDate: getNextDate(date) }))
-    .filter((date) => date.nextDate)
-    .sort((a, b) => a.nextDate - b.nextDate)
-    .slice(0, 3);
+    .filter(
+      (date) =>
+        date.nextDate &&
+        date.nextDate >= today &&
+        date.nextDate <= threeMonthsFromToday,
+    )
+    .sort((a, b) => a.nextDate - b.nextDate);
 
   return (
     <div className="personal-page page-enter">
@@ -391,64 +425,139 @@ function PersonalHome() {
           </a>
         </div>
       </section>
-      <section className="personal-facts">
-        <div className="personal-fact fact-birthday">
-          <span>MY BIRTHDAY</span>
-          <strong>{formatDate(archiveProfile.birthday)}</strong>
+      <section className="home-categories" aria-label="Explore sections">
+        <div className="personal-section-heading">
+          <div>
+            <span className="portfolio-kicker">EXPLORE MORE</span>
+          </div>
         </div>
+        <nav className="home-category-grid" aria-label="More sections">
+          {homeQuickLinks.map(({ path, label, icon: Icon }) => (
+            <NavLink className="home-category-link" key={path} to={path}>
+              <span className="home-category-icon">
+                <Icon size={22} />
+              </span>
+              <span>{label}</span>
+              <ArrowRight className="home-category-arrow" size={16} />
+            </NavLink>
+          ))}
+        </nav>
+      </section>
+      <section className="personal-facts">
+        <article className="personal-fact fact-birthday fact-birthday-lived" aria-label="Date of birth and time lived">
+          <div className="birthday-lived-heading">
+
+            <div>
+              <span>MY BIRTHDAY</span>
+              {/* <time dateTime={archiveProfile.birthday}>{formatDate(archiveProfile.birthday)}</time> */}
+            </div>
+
+            <time dateTime={archiveProfile.birthday}>{formatDate(archiveProfile.birthday)}</time>
+
+            {/* <small>TIME LIVED</small> */}
+
+          </div>
+
+          <div className="age-grid" aria-live="polite">
+            <div className="age-card">
+              <strong>{lived.years}</strong>
+              <span>Years</span>
+            </div>
+            <div className="age-card">
+              <strong>{lived.months}</strong>
+              <span>Months</span>
+            </div>
+            <div className="age-card">
+              <strong>{lived.days}</strong>
+              <span>Days</span>
+            </div>
+            <div className="age-card age-card-total">
+              <strong>{lived.hours}</strong>
+              <span>Hours</span>
+            </div>
+            <div className="age-card age-card-total">
+              <strong>{lived.minutes}</strong>
+              <span>Minutes</span>
+            </div>
+            <div className="age-card age-card-total">
+              <strong>{lived.seconds}</strong>
+              <span>Seconds</span>
+            </div>
+          </div>
+          <p className="birthday-lived-quote">
+            Every Second Counts, Every Moment Matters.
+          </p>
+
+        </article>
         <NavLink to="/people" className="personal-fact fact-family">
           <span>MY PEOPLE</span>
-          <strong>{familyCount} family members</strong>
+          <strong>My Family ({familyCount})</strong>
           <small>
             Family & friends <ArrowRight size={14} />
           </small>
         </NavLink>
         <NavLink to="/travel" className="personal-fact fact-travel">
           <span>PLACES I’VE BEEN</span>
-          <strong>{visitedPlacesList.length} places</strong>
+          <strong>Travelling ({visitedPlacesList.length})</strong>
           <small>
             Explore my travels <ArrowRight size={14} />
           </small>
         </NavLink>
       </section>
-      <section className="personal-notes-preview">
+      <section className="personal-transactions">
         <div className="personal-section-heading">
           <div>
-            <span className="portfolio-kicker">RECENT THOUGHTS</span>
-            <h2>A few notes to myself</h2>
+            <span className="portfolio-kicker">LAST TRANSACTIONS</span>
+            <h2>Things I experienced for the last time</h2>
           </div>
-          <NavLink to="/notes">
-            All notes <ArrowRight size={15} />
-          </NavLink>
         </div>
-        <div className="note-preview-grid">
-          {notes.slice(0, 2).map((note) => (
-            <article className="note-preview" key={note.id}>
-              <span>{note.category}</span>
-              <h3>{note.title}</h3>
-              <p>{note.description}</p>
+        <div className="transaction-grid">
+          {lastTransactions.map((transaction) => (
+            <article
+              className="transaction-card" key={transaction.id} style={{
+                "--transaction-background": `url("${transaction.background}")`,}}>
+                  <h1>{transaction.name}</h1>
+              <div className="transaction-details">
+                <span className="transaction-date">{formatDate(transaction.date)}</span>
+                <strong className="transaction-days">{formatDayCount(transaction.date)}</strong>
+              </div>
             </article>
           ))}
         </div>
       </section>
-      <section className="personal-next">
-        <span className="portfolio-kicker">COMING UP</span>
-        <div className="personal-next-list">
-          {upcoming.map((item) => (
-            <div key={item.id}>
-              <strong>{item.title}</strong>
-              <span>
-                {formatDate(item.nextDate.toISOString().slice(0, 10))}
-              </span>
-            </div>
-          ))}
-        </div>
-      </section>
+      
+      {upcomingBirthdays.length > 0 && (
+        <section className="personal-next">
+          <span className="portfolio-kicker">UPCOMING BIRTHDAYS</span>
+          <div className="personal-next-list">
+            {upcomingBirthdays.map((item) => (
+              <div className="birthday-box" key={item.id}>
+                <strong>{item.title}</strong>
+                <span>
+                  {formatDate(item.nextDate.toISOString().slice(0, 10))}
+                </span>
+                <small className="birthday-remaining">
+                  {formatRemainingDays(item.nextDate)}
+                </small>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }
 
 function PortfolioPage() {
+  const projectBackgrounds = [
+    "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1400&q=80",
+    "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1000&q=80",
+    "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1000&q=80",
+    "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1000&q=80",
+    "https://images.unsplash.com/photo-1559028006-448665bd7c7f?auto=format&fit=crop&w=1000&q=80",
+    "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1000&q=80",
+  ];
+
   return (
     <div className="portfolio-page page-enter">
       <section className="portfolio-hero" id="about">
@@ -474,17 +583,38 @@ function PortfolioPage() {
             </a>
           </div>
           <div className="portfolio-contact-list">
-            <span>
-              <MapPin size={15} />
-              {archiveProfile.location}
+            <span className="portfolio-contact-item">
+              <span className="portfolio-contact-icon">
+                <MapPin size={17} />
+              </span>
+              <span className="portfolio-contact-copy">
+                <small>Location</small>
+                <strong>{archiveProfile.location}</strong>
+              </span>
             </span>
-            <a href={`tel:${archiveProfile.phone.replaceAll(" ", "")}`}>
-              <Phone size={15} />
-              {archiveProfile.phone}
+            <a
+              className="portfolio-contact-item"
+              href={`tel:${archiveProfile.phone.replaceAll(" ", "")}`}
+            >
+              <span className="portfolio-contact-icon">
+                <Phone size={17} />
+              </span>
+              <span className="portfolio-contact-copy">
+                <small>Phone</small>
+                <strong>{archiveProfile.phone}</strong>
+              </span>
             </a>
-            <a href={`mailto:${archiveProfile.email}`}>
-              <Mail size={15} />
-              {archiveProfile.email}
+            <a
+              className="portfolio-contact-item"
+              href={`mailto:${archiveProfile.email}`}
+            >
+              <span className="portfolio-contact-icon">
+                <Mail size={17} />
+              </span>
+              <span className="portfolio-contact-copy">
+                <small>Email</small>
+                <strong>{archiveProfile.email}</strong>
+              </span>
             </a>
           </div>
         </div>
@@ -498,19 +628,21 @@ function PortfolioPage() {
         <div className="portfolio-section-heading">
           <div>
             <span className="portfolio-kicker">MY PROJECTS</span>
-            <h2>Some of my work are mentioned belwo:</h2>
+            <h2>Some of my works are mentioned below:</h2>
           </div>
           <span className="portfolio-section-mark">01 — 06</span>
         </div>
         <div className="portfolio-project-grid">
           {portfolioProjects.map((project, index) => (
             <article
-              className={`portfolio-project project-${project.color} ${index === 0 ? "project-featured" : ""}`}
+              className={`portfolio-project project-${project.color}`}
               key={project.id}
+              style={{
+                "--project-background": `url("${projectBackgrounds[index]}")`,
+              }}
             >
               <div className="project-topline">
                 <span>{String(index + 1).padStart(2, "0")}</span>
-                <Code2 size={18} />
               </div>
               <span className="project-category">{project.category}</span>
               <h3>{project.title}</h3>
@@ -525,12 +657,18 @@ function PortfolioPage() {
               {(project.liveUrl || project.sourceUrl) && (
                 <div className="project-links">
                   {project.liveUrl && (
-                    <a href={project.liveUrl} target="_blank" rel="noreferrer">
+                    <a
+                      className="project-link-live"
+                      href={project.liveUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
                       Live project <ArrowUpRight size={15} />
                     </a>
                   )}
                   {project.sourceUrl && (
                     <a
+                      className="project-link-github"
                       href={project.sourceUrl}
                       target="_blank"
                       rel="noreferrer"
@@ -558,9 +696,14 @@ function PortfolioPage() {
                 <BriefcaseBusiness size={19} />
               </span>
               <div>
-                <h3>{item.role}</h3>
-                {item.organization && <p>{item.organization}</p>}
                 <span>{item.period}</span>
+                <h3>{item.role}</h3>
+                {item.organization && (
+                  <p className="experience-organization">{item.organization}</p>
+                )}
+                {item.description && (
+                  <p className="experience-description">{item.description}</p>
+                )}
               </div>
             </article>
           ))}
@@ -570,20 +713,29 @@ function PortfolioPage() {
       <div className="portfolio-details-grid">
         <section className="portfolio-section education-section" id="education">
           <span className="portfolio-kicker">EDUCATION</span>
-          {education.map((item) => (
-            <div className="education-entry" key={item.id}>
-              <span className="education-icon">
-                <GraduationCap size={22} />
-              </span>
-              <div>
-                <h2>{item.title}</h2>
-                <p>{item.description}</p>
-                <span>
-                  {item.organization} · {item.location}
+          {education
+            .filter((item) =>
+              [
+                "Bachelor of Technology (CSE)",
+                "Senior Secondary School",
+                "Higher Secondary School",
+              ].includes(item.title),
+            )
+            .map((item) => (
+              <div className="education-entry" key={item.id}>
+                <span className="education-icon">
+                  <GraduationCap size={22} />
                 </span>
+                <div>
+                  <h2>{item.title}</h2>
+                  <p>{item.description}</p>
+                  <span>
+                    {item.organization} · {item.location}
+                  </span>
+                  <span className="education-year">{item.year}</span>
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
         </section>
         <section className="portfolio-section skills-section" id="skills">
           <span className="portfolio-kicker">TECHNICAL SKILLS</span>
@@ -605,7 +757,7 @@ function PortfolioPage() {
       <section className="portfolio-strengths">
         <div>
           <span className="portfolio-kicker">A LITTLE ABOUT HOW I WORK</span>
-          <h2>Curious, dependable, always learning.</h2>
+          <h2>Curious, focused, dependable, always learning.</h2>
         </div>
         <ul>
           {personalStrengths.map((strength) => (
@@ -642,7 +794,19 @@ function FamilyFriendsPage() {
     { id: "uncles", label: "Uncles" },
     { id: "aunts", label: "Aunts" },
     { id: "cousins", label: "Cousins" },
-  ];
+  ].map((filter) => ({
+    ...filter,
+    count: countFamilyMembers(
+      familySections.flatMap((section) =>
+        filterFamily(familyBranches, section.side, filter.id).flatMap(
+          (branch) => branch.members,
+        ),
+      ),
+    ),
+  }));
+  const familyCount = countFamilyMembers(
+    familyBranches.flatMap((branch) => branch.members),
+  );
   return (
     <div className="people-page collection-page page-enter">
       <div className="collection-title-row">
@@ -653,16 +817,9 @@ function FamilyFriendsPage() {
         </div>
       </div>
       <div className="people-tabs" role="tablist" aria-label="People sections">
-        <button
-          id="family-tab"
-          type="button"
-          role="tab"
-          aria-selected={peopleTab === "family"}
-          aria-controls="family-panel"
-          className={peopleTab === "family" ? "active" : ""}
-          onClick={() => setPeopleTab("family")}
-        >
-          Family
+        <button id="family-tab"
+          type="button" role="tab" aria-selected={peopleTab === "family"}
+          aria-controls="family-panel" className={peopleTab === "family" ? "active" : ""} aria-label="Family" onClick={() => setPeopleTab("family")}>Family<span className="people-tab-count" aria-hidden="true">{familyCount}</span>
         </button>
         <button
           id="friends-tab"
@@ -671,9 +828,13 @@ function FamilyFriendsPage() {
           aria-selected={peopleTab === "friends"}
           aria-controls="friends-panel"
           className={peopleTab === "friends" ? "active" : ""}
+          aria-label="Friends"
           onClick={() => setPeopleTab("friends")}
         >
           Friends
+          <span className="people-tab-count" aria-hidden="true">
+            {friends.length}
+          </span>
         </button>
         <button
           id="tree-tab"
@@ -682,9 +843,13 @@ function FamilyFriendsPage() {
           aria-selected={peopleTab === "tree"}
           aria-controls="tree-panel"
           className={peopleTab === "tree" ? "active" : ""}
+          aria-label="Family Tree"
           onClick={() => setPeopleTab("tree")}
         >
           Family Tree
+          <span className="people-tab-count" aria-hidden="true">
+            {familyCount}
+          </span>
         </button>
       </div>
       {peopleTab === "family" ? (
@@ -697,9 +862,13 @@ function FamilyFriendsPage() {
                   type="button"
                   aria-pressed={relativeFilter === filter.id}
                   className={relativeFilter === filter.id ? "selected" : ""}
+                  aria-label={filter.label}
                   onClick={() => setRelativeFilter(filter.id)}
                 >
                   {filter.label}
+                  <span className="people-filter-count" aria-hidden="true">
+                    {filter.count}
+                  </span>
                 </button>
               ))}
             </div>
@@ -724,9 +893,6 @@ function FamilyFriendsPage() {
           role="tabpanel"
           aria-labelledby="friends-tab"
         >
-          <div className="people-toolbar friends-toolbar">
-            <span className="record-count">{friends.length} friends</span>
-          </div>
           <div className="record-list friends-list">
             {friends.map((friend) => (
               <FriendCard key={friend.id} friend={friend} />
@@ -866,31 +1032,40 @@ function FamilyTree({ branches, side }) {
 
   return (
     <section className={`family-tree family-tree-${side}`}>
-      <div className="family-tree-heading">
-        <div>
-          <h2>{title}</h2>
-        </div>
-      </div>
       {isImmediateFamily ? (
-        <ImmediateFamilyCards branches={branches} />
+        <>
+          <div className="family-tree-heading">
+            <div>
+              <h2>{title}</h2>
+            </div>
+          </div>
+          <ImmediateFamilyCards branches={branches} sa/>
+        </>
       ) : (
-        <div className="family-tree-groups">
-          {branches.map((branch) => (
-            <details className="family-tree-group" key={branch.id} open>
-              <summary>
-                <span className="family-group-label">{branch.title}</span>
-                <span className="family-group-count">
-                  {countFamilyMembers(branch.members)}
-                </span>
-              </summary>
-              <div className="family-member-list">
-                {branch.members.map((member) => (
-                  <FamilyMemberCard member={member} key={member.id} />
-                ))}
-              </div>
-            </details>
-          ))}
-        </div>
+        <>
+          <div className="family-tree-heading">
+            <div>
+              <h2>{title}</h2>
+            </div>
+          </div>
+          <div className="family-tree-groups">
+            {branches.map((branch) => (
+              <details className="family-tree-group" key={branch.id} open>
+                <summary>
+                  <span className="family-group-label">{branch.title}</span>
+                  <span className="family-group-count">
+                    {countFamilyMembers(branch.members)}
+                  </span>
+                </summary>
+                <div className="family-member-list">
+                  {branch.members.map((member) => (
+                    <FamilyMemberCard member={member} key={member.id} />
+                  ))}
+                </div>
+              </details>
+            ))}
+          </div>
+        </>
       )}
     </section>
   );
@@ -910,29 +1085,43 @@ function ImmediateFamilyCards({ branches }) {
     <div className="immediate-family-groups">
       {parents.length > 0 && (
         <section>
-          <h3>Parents</h3>
-          <div className="immediate-family-cards">
-            {parents.map((parent) => (
-              <FamilyMemberCard
-                key={parent.id}
-                member={{ ...parent, children: [] }}
-              />
-            ))}
-          </div>
+          <details className="immediate-family-group" open>
+            <summary className="immediate-family-group-heading">
+              <h3>Parents</h3>
+              <span className="immediate-family-count">
+                {parents.length}
+              </span>
+            </summary>
+            <div className="immediate-family-cards">
+              {parents.map((parent) => (
+                <FamilyMemberCard
+                  key={parent.id}
+                  member={{ ...parent, children: [] }}
+                />
+              ))}
+            </div>
+          </details>
         </section>
       )}
       {children.length > 0 && (
         <section>
-          <h3>Siblings</h3>
-          <div className="immediate-family-cards">
-            {children.map((child, index) => {
-              const member =
-                typeof child === "string"
-                  ? { id: `sibling-${index}`, title: child }
-                  : { id: child.id || `sibling-${index}`, ...child };
-              return <FamilyMemberCard key={member.id} member={member} />;
-            })}
-          </div>
+          <details className="immediate-family-group" open>
+            <summary className="immediate-family-group-heading">
+              <h3>Siblings</h3>
+              <span className="immediate-family-count">
+                {children.length}
+              </span>
+            </summary>
+            <div className="immediate-family-cards">
+              {children.map((child, index) => {
+                const member =
+                  typeof child === "string"
+                    ? { id: `sibling-${index}`, title: child }
+                    : { id: child.id || `sibling-${index}`, ...child };
+                return <FamilyMemberCard key={member.id} member={member} />;
+              })}
+            </div>
+          </details>
         </section>
       )}
     </div>
@@ -1189,16 +1378,21 @@ function CollectionPage({ section, records }) {
   const [filter, setFilter] = useState("All");
   const [search, setSearch] = useState("");
   const [travelPage, setTravelPage] = useState(1);
+  const [activeStoryId, setActiveStoryId] = useState(records?.[0]?.id);
+  const isTravelPage = section.key === "travel";
   const categories =
     section.key === "books"
       ? ["All", ...bookCategories]
+      : isTravelPage
+        ? ["All", "Lucknow", "New Delhi", "Kanpur", "Kota", "Nepal", "Others"]
       : [
           "All",
           ...new Set(records.map((record) => record.category).filter(Boolean)),
         ];
-  const filtered = filterRecords(records, search, filter);
-  const isTravelPage = section.key === "travel";
-  const travelPageSize = 6;
+  const filtered = isTravelPage
+    ? filterTravelRecords(records, search, filter)
+    : filterRecords(records, search, filter);
+  const travelPageSize = 9;
   const pageCount = Math.ceil(filtered.length / travelPageSize);
   const visibleRecords = isTravelPage
     ? filtered.slice(
@@ -1221,8 +1415,55 @@ function CollectionPage({ section, records }) {
           <p>{descriptions[section.key]}</p>
         </div>
       </div>
+      {section.key === "story" ? (
+        <div className="story-detail-layout">
+          <div className="story-tabs" role="tablist" aria-label="Personal life chapters">
+            {records.map((record, index) => (
+              <button key={record.id} type="button" role="tab" aria-selected={activeStoryId === record.id} className={activeStoryId === record.id ? "active" : ""}
+                onClick={() => setActiveStoryId(record.id)} >
+                {/* <span className="sss">{String(index + 1).padStart(2)}</span> */}
+                <span className="sss">{String(index + 1).padStart(2, "0")}</span>
+                <span className="story-tab-copy">
+                  <strong>{record.tabTitle || record.title}</strong>
+                  <small>{record.category}</small>
+                </span>
+              </button>
+            ))}
+          </div>
+          {records
+            .filter((record) => record.id === activeStoryId)
+            .map((record) => (
+              <article
+                className="story-detail"
+                key={record.id}
+              >
+                <header className="story-detail-heading">
+                  {/* <span className="portfolio-kicker">{record.category}</span> */}
+                  <h2>{record.title}</h2>
+                </header>
+                <div className="story-detail-body">
+                  <div className="story-detail-copy">
+                    {record.description.split("\n\n").map((paragraph) => (
+                      <p key={paragraph}>{paragraph}</p>))}
+                  </div>
+                  <figure className="story-detail-image">
+                    <img
+                      src={record.image}
+                      alt={record.imageAlt}
+                      loading="lazy"
+                    />
+                  </figure>
+                </div>
+              </article>
+            ))}
+        </div>
+      ) : (
+      <>
       <div className="collection-toolbar">
-        <div className="filter-tabs">
+        <div
+          className="filter-tabs"
+          aria-label={isTravelPage ? "Filter travel by city" : undefined}
+        >
           {categories.map((category) => (
             <button
               key={category}
@@ -1288,16 +1529,18 @@ function CollectionPage({ section, records }) {
             <Icon size={23} />
           </div>
           <h2>
-            {filter === "Books Yet to Read"
+            {filter === "My Books"
               ? "No books added to this list yet."
               : "Nothing found just yet."}
           </h2>
           <p>
-            {filter === "Books Yet to Read"
+            {filter === "My Books"
               ? "Add books here when you have titles you plan to read."
               : "Try a different search or category."}
           </p>
         </div>
+      )}
+      </>
       )}
     </div>
   );
@@ -1321,6 +1564,7 @@ function RecordCard({ record, section, gallery = false }) {
           {section.key === "digital" && <DigitalIcon value={record.title} />}
           <span>{record.category || section.label}</span>
           {record.date && <time>{formatDate(record.date)}</time>}
+          {record.visitPeriod && <time>{record.visitPeriod}</time>}
         </div>
         <h3>{record.title}</h3>
         {record.author && (
@@ -1333,7 +1577,18 @@ function RecordCard({ record, section, gallery = false }) {
           <span className="record-extra">{record.organization}</span>
         )}
         {record.status && (
-          <span className="record-status">{record.status}</span>
+          <span
+            className={`record-status ${
+              record.status.toLowerCase() === "read"
+                ? "record-status-read"
+                : record.status.toLowerCase() === "yet to read"
+                  ? "record-status-yet-to-read"
+                  : ""
+            }`}
+          >
+            <span className="record-status-label">Status:&nbsp;</span>
+            <span className="record-status-value">{record.status}</span>
+          </span>
         )}
         {record.description && <p>{record.description}</p>}
         {record.location && (
@@ -1387,12 +1642,125 @@ function filterRecords(items, search, category = "All") {
   );
 }
 
+function filterTravelRecords(items, search, city) {
+  const searchedItems = filterRecords(items, search);
+  if (city === "All") return searchedItems;
+
+  return searchedItems.filter((item) => {
+    const location = item.location.toLowerCase();
+    const travelCity = location.includes("nepal")
+      ? "Nepal"
+      : location.includes("lucknow")
+        ? "Lucknow"
+        : location.includes("kanpur")
+          ? "Kanpur"
+          : location.includes("kota")
+            ? "Kota"
+            : location.includes("delhi")
+              ? "New Delhi"
+              : "Others";
+    return travelCity === city;
+  });
+}
+
+function calculateLivedTime(birthday, now) {
+  const birth = new Date(`${birthday}T00:00:00`);
+  if (Number.isNaN(birth.getTime()) || now < birth) {
+    return { years: 0, months: 0, days: 0, hours: 0, minutes: 0, seconds: 0 };
+  }
+
+  let years = now.getFullYear() - birth.getFullYear();
+  let cursor = new Date(birth);
+  cursor.setFullYear(birth.getFullYear() + years);
+  if (cursor > now) {
+    years -= 1;
+    cursor = new Date(birth);
+    cursor.setFullYear(birth.getFullYear() + years);
+  }
+
+  let months = 0;
+  while (months < 12) {
+    const next = new Date(cursor);
+    const targetMonth = next.getMonth() + 1;
+    next.setDate(1);
+    next.setMonth(targetMonth);
+    const lastDay = new Date(
+              next.getFullYear(),
+              next.getMonth() + 1,
+              0,
+    ).getDate();
+    next.setDate(Math.min(birth.getDate(), lastDay));
+    if (next > now) break;
+    cursor = next;
+    months += 1;
+  }
+
+  const elapsedMilliseconds = now.getTime() - cursor.getTime();
+  const days = Math.floor(elapsedMilliseconds / 86400000);
+
+  return {
+    years,
+    months,
+    days,
+    hours: now.getHours(),
+    minutes: now.getMinutes(),
+    seconds: now.getSeconds(),
+  };
+}
+
 function formatDate(value) {
   return new Date(`${value}T00:00:00`).toLocaleDateString(undefined, {
     month: "short",
     day: "numeric",
     year: "numeric",
   });
+}
+
+function formatDayCount(value) {
+  const transactionDate = new Date(`${value}T00:00:00`);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const difference = Math.round(
+    (today.getTime() - transactionDate.getTime()) / 86400000,
+  );
+
+  if (difference < 0) {
+    const futureDays = Math.abs(difference);
+    return `in ${futureDays} ${futureDays === 1 ? "day" : "days"}`;
+  }
+
+  return `${difference} ${difference === 1 ? "day" : "days"}`;
+}
+
+function formatRemainingDays(nextDate) {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const date = new Date(nextDate);
+  date.setHours(0, 0, 0, 0);
+  const remaining = Math.round((date.getTime() - today.getTime()) / 86400000);
+
+  if (remaining === 0) return "Today";
+  return `${remaining} ${remaining === 1 ? "day" : "days"} remaining`;
+}
+
+function createTransactionLogo(initial) {
+  const svg = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+      <defs>
+        <linearGradient id="logoBg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#ff6b7a"/>
+          <stop offset="1" stop-color="#b91c33"/>
+        </linearGradient>
+      </defs>
+      <circle cx="48" cy="48" r="46" fill="url(#logoBg)"/>
+      <circle cx="48" cy="48" r="39" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="2"/>
+      <text x="48" y="58" text-anchor="middle" fill="#fff"
+        font-family="Lexend, Arial, sans-serif" font-size="38" font-weight="800">${initial}</text>
+    </svg>
+  `;
+
+  return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
 }
 
 function getNextDate(record) {

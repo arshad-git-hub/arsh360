@@ -52,7 +52,7 @@ export const familyBranches = [
           {
             title: "Fehmida", spouse: "Salahuddin", children: ["Nasreen", "Saniya"],
           },
-          "Nusra ", "Rizwan", "MUsman", "Humaira", "Ajaz",
+          "Nusra ", "Rizwan", "Usman", "Humaira", "Ajaz",
         ],
       }),
       member("puncle-2", "Abdul Rasheed", "Chacha", { spouse: "Badi Ammi",
@@ -111,7 +111,7 @@ export const familyBranches = [
           "Obaida",
           "Saeeda",
           "Iqra",
-          "Abu",
+          "Huzaifa",
         ],
       }),
       member("fufi-2", "Mariyam Khatoon", "Fufi", {
