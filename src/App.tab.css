@@ -484,7 +484,6 @@
   }
   .birthday-lived-quote {
     font-size: 0.9rem;
-    margin-top: 0.55;
   }
   .portfolio-strengths ul {
     display: grid;
@@ -568,6 +567,20 @@
   }
   .portfolio-contact-copy strong {
     font-size: 0.9rem;
+  }
+  .experience-icon {
+    width: 4rem;
+    height: 4rem;
+  }
+  .filter-tabs button.selected {
+    border: 0.1rem solid var(--accent);
+    font-weight: 500;
+  }
+  .people-tabs button.active {
+    border: 0.1rem solid var(--accent);
+  }
+  .filter-tabs {
+    gap: 1rem;
   }
 }
 

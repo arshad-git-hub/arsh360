@@ -140,7 +140,7 @@ export const education = [
     title: "Madarsa Level",
     category: "Education",
     organization: "Madarsa Daarul Uloom Mohammadiya",
-    location: "Chandrauta, Kapilvastu, Nepal",
+    location: "Chandrauta, Kapilvastu",
     year: "201",
   },
 ];

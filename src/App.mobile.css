@@ -26,6 +26,10 @@
   .story-tabs {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .record-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
   .story-tabs button {
     grid-template-columns: 2.5rem minmax(0, 1fr);
     min-height: 5.4rem;
@@ -54,6 +58,8 @@
   .portfolio-contact-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.5rem;
+    margin-top: 1.5rem;
+    margin-bottom: -0.5rem;
   }
   /* PADDING */
   .topbar {
@@ -65,17 +71,25 @@
   }
   .portfolio-contact a {
     width: 100%;
-    overflow-wrap: anywhere;
+    font-size: 1.1rem;
+    margin-top: 1rem;
+  }
+  .portfolio-contact a {
+    gap: 0.5rem;
+    padding: 0 1rem;
+    border-radius: 1rem;
   }
   .story-detail {
     min-height: 0;
     padding: 1.8rem;
   }
   .story-detail h2 {
-    font-size: 2.2rem;
+    font-size: 2.25rem;
+    margin: 0 0 -1rem;
   }
   .story-detail-copy p {
     font-size: 1.3rem;
+    line-height: 1.7;
   }
   .age-heading {
     align-items: flex-start;
@@ -128,14 +142,28 @@
     gap: 0.5rem;
   }
   .portfolio-contact-icon {
-    width: 2.4rem;
-    height: 2.4rem;
+    width: 3rem;
+    height: 3rem;
     border-radius: 0.75rem;
   }
   .portfolio-contact-item {
-    gap: 0.5rem;
-    padding: 0.5rem;
+    gap: 0.75rem;
+    padding: 0.75;
     border-radius: 1rem;
+  }
+  .portfolio-contact-copy small {
+    font-size: 0.8rem;
+  }
+  .portfolio-contact-copy strong {
+    font-size: 1.1rem;
+  }
+  .portfolio-role {
+    padding: 0.5rem 1rem;
+    font-size: 1.3rem;
+  }
+  .portfolio-summary {
+    font-size: 1.25rem;
+    margin-bottom: 1.25rem;
   }
   .home-category-link {
     flex-direction: row;
@@ -168,10 +196,37 @@
     margin: 1rem 0 1rem;
   }
   .personal-actions a {
-    min-width: 10rem;
+    min-width: 12.5rem;
   }
   .personal-fact small {
     font-size: 1rem;
   }
-
+  .birthday-lived-quote {
+    font-size: 0.9rem;
+    margin-top: 0.55;
+    display: none;
+  }
+  .portfolio-contact h2 {
+    font-size: 1.2rem;
+    margin-top: 0.25rem;
+    font-weight: 400;
+  }
+  .portfolio-contact {
+    grid-template-columns: 4fr 5fr;
+    gap: 1.5rem;
+    padding: 1.7rem;
+  }
+  .story-tabs button > .sss {
+    font-size: 4.5rem;
+  }
+  .story-tab-copy strong {
+    width: 75%;
+  }
+  .book-tile .book-cover-image {
+    width: 8rem;
+    height: auto;
+  }
+  .record-card p {
+    font-size: 1.1rem;
+  }
 }

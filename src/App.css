@@ -1357,7 +1357,7 @@ p {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .book-list {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1.4rem;
 }
 .record-card {
@@ -1379,9 +1379,7 @@ p {
 }
 .book-cover-image {
   flex: none;
-  /* width: 11.2rem; */
   height: auto;
-  /* max-width: 100%; */
   border: 0.1rem solid var(--line);
   border-radius: 0.4rem;
   box-shadow: 0 0.7rem 1.6rem rgb(27 23 25 / 15%);
@@ -1432,8 +1430,8 @@ p {
 }
 .record-card h3 {
   font-family: var(--serif);
-  font-size: 1.3rem;
-  font-weight: 500;
+  font-size: 1.4rem;
+  font-weight: 600;
   margin: 0.5rem 0 0.5rem;
   text-align: left;
   line-height: 1.6rem;
@@ -1465,9 +1463,11 @@ p {
 }
 .record-status-yet-to-read {
   color: #bd3030;
+  margin: 1rem 0 0.5rem;
 }
 .record-status-label {
   color: #000;
+
 }
 .theme-dark .record-status-read {
   color: #8ee0a4;
@@ -2737,7 +2737,7 @@ p {
   display: inline-flex;
   min-height: 3.8rem;
   align-items: center;
-  gap: 0.7rem;
+  gap: 1rem;
   padding: 0 1.4rem;
   border: 0.1rem solid transparent;
   border-radius: 0.6rem;
@@ -2745,13 +2745,14 @@ p {
   color: var(--muted);
   cursor: pointer;
   font: inherit;
+  font-weight: 600;
+
   font-size: 1.3rem;
 }
 .people-tabs button.active {
   border-color: var(--line);
   background: var(--surface);
   color: var(--accent);
-  font-weight: 600;
 }
 .people-tab-count,
 .people-filter-count {
@@ -3978,13 +3979,12 @@ a.portfolio-contact-item:hover {
 .filter-tabs button {
   padding: 0.5rem 0.8rem;
   font-size: 1.2rem;
+  font-weight: 500;
+  border: 0.1rem solid transparent;
 }
 .record-image {
   width: 5.8rem;
   height: 5.8rem;
-}
-.record-card h3 {
-  font-size: 1.5rem;
 }
 .record-card p {
   font-size: 1.2rem;

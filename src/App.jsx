@@ -1577,15 +1577,11 @@ function RecordCard({ record, section, gallery = false }) {
           <span className="record-extra">{record.organization}</span>
         )}
         {record.status && (
-          <span
-            className={`record-status ${
-              record.status.toLowerCase() === "read"
+          <span className={`record-status ${ record.status.toLowerCase() === "read"
                 ? "record-status-read"
                 : record.status.toLowerCase() === "yet to read"
                   ? "record-status-yet-to-read"
-                  : ""
-            }`}
-          >
+                  : "" }`}>
             <span className="record-status-label">Status:&nbsp;</span>
             <span className="record-status-value">{record.status}</span>
           </span>
