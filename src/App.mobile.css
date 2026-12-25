@@ -186,7 +186,6 @@
   .personal-contact {
     display: grid;
     grid-template-columns: repeat(1, minmax(0, 1fr));
-    /* grid-template-columns: 5fr 9fr; */
     gap: 0.5rem;
     margin-top: 1.5rem;
   }
@@ -229,4 +228,29 @@
   .record-card p {
     font-size: 1.1rem;
   }
+  .friend-card img {
+    width: 7rem;
+    height: 7rem;
+    flex: none;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--accent-soft);
+  }
+  .friends-list {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  .book-list{
+    grid-template-columns: 1fr;
+  }
+  .record-extra {
+    line-height: 1.25;
+  }
+  .welcome-row h1, .collection-title-row h1 {
+    font-size: 2.8rem;
+    font-weight: 700;
+  }
+  .record-card h3 {
+    font-size: 1.4rem;
+    }
 }

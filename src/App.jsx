@@ -363,7 +363,7 @@ function PersonalHome() {
     {
       id: "s",
       name: "Se",
-      date: "2026-12-06",
+      date: "2026-12-25",
       background: "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=900&q=80",
     },
     {
@@ -781,6 +781,29 @@ function PortfolioPage() {
 function FamilyFriendsPage() {
   const [peopleTab, setPeopleTab] = useState("family");
   const [relativeFilter, setRelativeFilter] = useState("all");
+  const [friendFilter, setFriendFilter] = useState("all");
+  const friendCategories = [
+    "Engineer",
+    "Businessman",
+    "Cricketer",
+    "Pharmacist",
+  ];
+  const friendFilters = [
+    { id: "all", label: "All", count: friends.length },
+    ...friendCategories.map((category) => ({
+      id: category,
+      label: category,
+      count: friends.filter((friend) =>
+        hasFriendCategory(friend.tags, category),
+      ).length,
+    })),
+  ];
+  const visibleFriends =
+    friendFilter === "all"
+      ? friends
+      : friends.filter((friend) =>
+          hasFriendCategory(friend.tags, friendFilter),
+        );
   const familySections = [
     { side: "my-family", familyTreeSide: "immediate" },
     { side: "paternal", familyTreeSide: "paternal" },
@@ -819,7 +842,7 @@ function FamilyFriendsPage() {
       <div className="people-tabs" role="tablist" aria-label="People sections">
         <button id="family-tab"
           type="button" role="tab" aria-selected={peopleTab === "family"}
-          aria-controls="family-panel" className={peopleTab === "family" ? "active" : ""} aria-label="Family" onClick={() => setPeopleTab("family")}>Family<span className="people-tab-count" aria-hidden="true">{familyCount}</span>
+          aria-controls="family-panel" className={peopleTab === "family" ? "active" : ""} aria-label="Family" onClick={() => setPeopleTab("family")}>My Family<span className="people-tab-count" aria-hidden="true">{familyCount}</span>
         </button>
         <button
           id="friends-tab"
@@ -831,7 +854,7 @@ function FamilyFriendsPage() {
           aria-label="Friends"
           onClick={() => setPeopleTab("friends")}
         >
-          Friends
+          My Friends
           <span className="people-tab-count" aria-hidden="true">
             {friends.length}
           </span>
@@ -893,8 +916,27 @@ function FamilyFriendsPage() {
           role="tabpanel"
           aria-labelledby="friends-tab"
         >
+          <div className="people-toolbar">
+            <div className="filter-tabs" aria-label="Friend categories">
+              {friendFilters.map((filter) => (
+                <button
+                  key={filter.id}
+                  type="button"
+                  aria-pressed={friendFilter === filter.id}
+                  className={friendFilter === filter.id ? "selected" : ""}
+                  aria-label={filter.label}
+                  onClick={() => setFriendFilter(filter.id)}
+                >
+                  {filter.label}
+                  <span className="people-filter-count" aria-hidden="true">
+                    {filter.count}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
           <div className="record-list friends-list">
-            {friends.map((friend) => (
+            {visibleFriends.map((friend) => (
               <FriendCard key={friend.id} friend={friend} />
             ))}
           </div>
@@ -914,11 +956,23 @@ function FriendCard({ friend }) {
       <img src={friend.image} alt="" loading="lazy" />
       <div>
         <h3>{friend.title}</h3>
-        <span>{friend.designation}</span>
+        <p className="friend-tags">{friend.tags}</p>
         <p className="friend-praise">{friend.praise}</p>
       </div>
     </article>
   );
+}
+
+function hasFriendCategory(tags, category) {
+  const normalizedCategory = category.toLowerCase();
+  return tags.split(",").some((tag) => {
+    const normalizedTag = tag.trim().toLowerCase();
+    return (
+      normalizedTag === normalizedCategory ||
+      (normalizedCategory === "engineer" &&
+        normalizedTag.endsWith(" engineer"))
+    );
+  });
 }
 
 function filterFamily(branches, side, relationship) {
@@ -1577,11 +1631,14 @@ function RecordCard({ record, section, gallery = false }) {
           <span className="record-extra">{record.organization}</span>
         )}
         {record.status && (
-          <span className={`record-status ${ record.status.toLowerCase() === "read"
+          <span
+            className={`record-status ${
+              record.status.toLowerCase() === "read"
                 ? "record-status-read"
                 : record.status.toLowerCase() === "yet to read"
                   ? "record-status-yet-to-read"
-                  : "" }`}>
+                  : ""
+            }`}>
             <span className="record-status-label">Status:&nbsp;</span>
             <span className="record-status-value">{record.status}</span>
           </span>

@@ -294,17 +294,18 @@ test("shows all family members in separate paternal and maternal trees", () => {
   expect(tree).not.toHaveTextContent(/Wedding|Married/i);
 });
 
-test("shows friend photo, name, and engineer designation without a friend tag", () => {
+test("shows friend photos, names, and profession tags", () => {
   render(<App />);
   fireEvent.click(screen.getAllByRole("link", { name: "Family & Friends" })[0]);
   fireEvent.click(screen.getByRole("tab", { name: "Friends" }));
 
   const friendCards = document.querySelectorAll(".friend-card");
   expect(friendCards).toHaveLength(12);
-  friendCards.forEach((card) => {
+  friends.forEach((friend, index) => {
+    const card = friendCards[index];
     expect(card.querySelector("img")).toHaveAttribute("src");
-    expect(card.querySelector("h3")).toBeInTheDocument();
-    expect(card.querySelector("span")).toHaveTextContent("Engineer");
+    expect(card.querySelector("h3")).toHaveTextContent(friend.title);
+    expect(card.querySelector(".friend-tags")).toHaveTextContent(friend.tags);
     expect(card.querySelector(".friend-praise")).toBeInTheDocument();
     expect(card.querySelector(".record-meta")).not.toBeInTheDocument();
   });
@@ -312,5 +313,31 @@ test("shows friend photo, name, and engineer designation without a friend tag", 
     expect(friend.praise.trim().split(/\s+/)).toHaveLength(10);
     expect(screen.getByText(friend.praise)).toBeInTheDocument();
   });
+  expect(
+    screen.getAllByText("Businessman", { selector: "p.friend-tags" }),
+  ).toHaveLength(2);
+  expect(screen.getByText("Cricketer, Businessman")).toBeInTheDocument();
   expect(screen.getByText("Zaheer Hashmi")).toBeInTheDocument();
+
+  const friendPanel = screen.getByRole("tabpanel", { name: "Friends" });
+  const friendFilters = within(friendPanel);
+  const categoryCounts = {
+    All: "12",
+    Engineer: "9",
+    Businessman: "3",
+    Cricketer: "1",
+    Pharmacist: "0",
+  };
+  Object.entries(categoryCounts).forEach(([category, count]) => {
+    expect(
+      friendFilters
+        .getByRole("button", { name: category })
+        .querySelector(".people-filter-count"),
+    ).toHaveTextContent(count);
+  });
+
+  fireEvent.click(friendFilters.getByRole("button", { name: "Businessman" }));
+  expect(friendPanel.querySelectorAll(".friend-card")).toHaveLength(3);
+  fireEvent.click(friendFilters.getByRole("button", { name: "Pharmacist" }));
+  expect(friendPanel.querySelectorAll(".friend-card")).toHaveLength(0);
 });

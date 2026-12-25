@@ -1182,7 +1182,7 @@ p {
   position: absolute;
   top: -1rem;
   right: 0.5rem;
-  font-size: 6rem;
+  font-size: 5rem;
   font-weight: 800;
   color: rgba(0, 0, 0, 0.1);
 }
@@ -1196,6 +1196,7 @@ p {
   line-height: 1.25;
   font-weight: 600;
   color: var(--ink);
+  width: 75%;
 }
 .story-tab-copy small {
   color: var(--muted);
@@ -1299,21 +1300,23 @@ p {
 .filter-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.2rem;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
 }
 .filter-tabs button {
-  padding: 0.5rem 0.7rem;
-  border: 0;
-  border-radius: 0.4rem;
+  padding: 0.5rem 1rem 0.4rem;
+  border-radius: 0.5rem;
   background: transparent;
   color: var(--muted);
   cursor: pointer;
-  font-size: 0.7rem;
+  font-weight: 500;
+  border: 0.1rem solid var(--line);
 }
 .filter-tabs button.selected {
-  background: var(--accent-soft);
+  transition: all 0.2s ease-in;
   color: var(--accent);
-  font-weight: 600;
+  background: var(--surface);
+  border: 0.1rem solid var(--accent);
 }
 .collection-search {
   display: flex;
@@ -1467,7 +1470,6 @@ p {
 }
 .record-status-label {
   color: #000;
-
 }
 .theme-dark .record-status-read {
   color: #8ee0a4;
@@ -2728,52 +2730,47 @@ p {
 }
 .people-tabs {
   display: flex;
-  gap: 0.5rem;
-  padding-bottom: 0.9rem;
-  margin: 1rem 0;
+  gap: 0.75rem;
+  padding-bottom: 1.25rem;
+  margin: 2rem 0 1.25rem;
   border-bottom: 0.1rem solid var(--line);
 }
 .people-tabs button {
   display: inline-flex;
-  min-height: 3.8rem;
   align-items: center;
   gap: 1rem;
-  padding: 0 1.4rem;
-  border: 0.1rem solid transparent;
-  border-radius: 0.6rem;
+  padding: 0.5rem 1rem;
+  border: 0.1rem solid var(--line);
+  border-radius: 0.5rem;
   background: transparent;
   color: var(--muted);
   cursor: pointer;
   font: inherit;
-  font-weight: 600;
-
-  font-size: 1.3rem;
+  font-weight: 500;
+  font-size: 1.2rem;
 }
 .people-tabs button.active {
-  border-color: var(--line);
+  border-color: var(--accent);
   background: var(--surface);
   color: var(--accent);
+  transition: all 0.2s ease-in-out;
 }
 .people-tab-count,
 .people-filter-count {
   display: inline-flex;
-  min-width: 2rem;
   height: 2rem;
   align-items: center;
   justify-content: center;
-  padding: 0 0.5rem;
-  border-radius: 99.9rem;
-  background: var(--accent-soft);
   color: var(--accent);
-  font-size: 1rem;
-  font-weight: 700;
-  line-height: 1;
+  font-size: 1.2rem;
+  font-weight: 500;
+}
+.people-filter-count{
+  margin-top: -0.5rem;
 }
 .people-filter-count {
-  min-width: 1.8rem;
-  height: 1.8rem;
-  margin-left: 0.3rem;
-  font-size: 0.9rem;
+  font-size: 1.2rem;
+  padding-left: 1rem;
 }
 .people-toolbar {
   display: flex;
@@ -2783,47 +2780,45 @@ p {
   gap: 1rem;
   margin: 1rem 0;
 }
-.people-toolbar .collection-search {
-  max-width: 32rem;
-}
 .friend-card {
   display: flex;
   min-width: 0;
-  align-items: center;
+  align-items: start;
   gap: 1.2rem;
-  padding: 1.2rem;
+  padding: 1rem;
   border: 0.1rem solid var(--line);
-  border-radius: 0.8rem;
+  border-radius: 0.75rem;
   background: var(--surface);
 }
 .friend-card img {
-  width: 5.2rem;
-  height: 5.2rem;
+  width: 8rem;
+  height: 8rem;
   flex: none;
-  border-radius: 50%;
+  border-radius: 60%;
   object-fit: cover;
   background: var(--accent-soft);
 }
 .friend-card h3 {
   overflow: hidden;
-  margin: 0 0 0.4rem;
   color: var(--ink);
-  font-size: 1.3rem;
+  font-size: 1.4rem;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.friend-card span {
-  color: var(--muted);
-  font-size: 1.1rem;
+  font-weight: 600;
 }
 .friend-card > div {
   min-width: 0;
 }
+.friend-tags {
+  margin: -0.25rem 0 0;
+  color: var(--accent);
+  font-size: 1rem;
+}
 .friend-card .friend-praise {
-  margin: 0.6rem 0 0;
   color: var(--ink);
   font-size: 1.2rem;
-  line-height: 1.5;
+  line-height: 1.25;
+  margin-top: 0.25rem;
 }
 .family-groups {
   display: grid;
@@ -3975,12 +3970,6 @@ a.portfolio-contact-item:hover {
 }
 .collection-title-row {
   margin: 1.4rem 0 1.9rem;
-}
-.filter-tabs button {
-  padding: 0.5rem 0.8rem;
-  font-size: 1.2rem;
-  font-weight: 500;
-  border: 0.1rem solid transparent;
 }
 .record-image {
   width: 5.8rem;
